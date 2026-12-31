@@ -1,0 +1,50 @@
+// Automatic Temperature-Based Fan Speed Control
+// Arduino UNO + TMP36 + DC motor (fan) driven by a PN2222 transistor
+
+const int SENSOR_PIN = A0;   // TMP36 Vout
+const int FAN_PIN = 9;       // PWM output to transistor base (through 1k)
+
+void setup() {
+  pinMode(FAN_PIN, OUTPUT);
+  analogWrite(FAN_PIN, 0);   // fan off at start
+  Serial.begin(9600);
+}
+
+void loop() {
+  // 1. Read the sensor (0 to 1023)
+  int reading = analogRead(SENSOR_PIN);
+
+  // 2. Convert the ADC value to voltage
+  float voltage = reading * 5.0 / 1023.0;
+
+  // 3. Convert TMP36 voltage to Celsius
+  float temperature = (voltage - 0.5) * 100.0;
+
+  // 4. Choose the fan speed
+  int pwm;
+  const char* state;
+
+  if (temperature < 25.0) {
+    pwm = 0;
+    state = "OFF";
+  } else if (temperature < 35.0) {
+    pwm = 150;
+    state = "Medium";
+  } else {
+    pwm = 255;
+    state = "Full speed";
+  }
+
+  // 5. Update the motor
+  analogWrite(FAN_PIN, pwm);
+
+  // 6. Show the readings
+  Serial.print("Temperature: ");
+  Serial.print(temperature, 1);
+  Serial.print(" C | PWM: ");
+  Serial.print(pwm);
+  Serial.print(" | Fan: ");
+  Serial.println(state);
+
+  delay(500);
+}
